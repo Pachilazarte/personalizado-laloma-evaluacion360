@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Evaluación 360 – Responsable de Logística</title>
+  <link rel="icon" href="./img/favicon.png" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&family=Syne:wght@700;800&family=Exo+2:wght@300;400;600&display=swap" rel="stylesheet" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css" rel="stylesheet" />
+  <script src="./personal.js"></script>
+  <style>
+    :root {
+      --c1: #F0FFF8;
+      --c2: #0E7735;
+      --c3: #D30B16;
+      --c4: #FFCFD2;
+      --c5: #9DD7AF;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      background: var(--c1);
+      font-family: 'Exo 2', sans-serif;
+      min-height: 100vh;
+    }
+
+    h1, h2, h3 { font-family: 'Syne', sans-serif; }
+    .font-outfit { font-family: 'Outfit', sans-serif; }
+
+    /* ── Barra de progreso ── */
+    #progress-bar {
+      height: 5px;
+      background: var(--c5);
+      transition: width 0.5s ease;
+      border-radius: 99px;
+    }
+    #progress-track {
+      height: 5px;
+      background: #e2f5ea;
+    }
+
+    /* ── Cards de sección ── */
+    .section-card {
+      background: #fff;
+      border-radius: 1.5rem;
+      box-shadow: 0 4px 24px rgba(14,119,53,.08);
+      border: 1.5px solid var(--c5);
+      transition: box-shadow .2s;
+    }
+    .section-card:hover { box-shadow: 0 8px 36px rgba(14,119,53,.14); }
+
+    /* ── Radio likert personalizado ── */
+    .likert-label {
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: .35rem;
+      flex: 1;
+      padding: .5rem .25rem;
+      border-radius: .9rem;
+      transition: background .15s, transform .12s;
+      user-select: none;
+    }
+    .likert-label:hover { background: var(--c1); transform: translateY(-2px); }
+    .likert-radio { display: none; }
+    .likert-dot {
+      width: 2rem; height: 2rem;
+      border-radius: 50%;
+      border: 2.5px solid var(--c5);
+      background: #fff;
+      display: flex; align-items: center; justify-content: center;
+      transition: all .15s;
+      position: relative;
+    }
+    .likert-dot::after {
+      content: '';
+      width: .85rem; height: .85rem;
+      border-radius: 50%;
+      background: transparent;
+      transition: background .15s;
+    }
+    .likert-radio:checked + .likert-dot {
+      border-color: var(--c2);
+      background: var(--c2);
+      box-shadow: 0 2px 10px rgba(14,119,53,.3);
+    }
+    .likert-radio:checked + .likert-dot::after {
+      background: #fff;
+    }
+    .likert-text {
+      font-size: .72rem;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 600;
+      color: #6b7280;
+      text-align: center;
+      line-height: 1.2;
+    }
+    .likert-radio:checked ~ .likert-text { color: var(--c2); }
+
+    /* Selección activa del label completo */
+    .likert-label:has(.likert-radio:checked) {
+      background: #f0fff8;
+    }
+
+    /* Nunca = rojo claro al marcar */
+    .likert-label.nunca:has(.likert-radio:checked) { background: #fff5f5; }
+    .likert-label.nunca .likert-radio:checked + .likert-dot { border-color: var(--c3); background: var(--c3); box-shadow: 0 2px 10px rgba(211,11,22,.25); }
+    .likert-label.nunca .likert-radio:checked ~ .likert-text { color: var(--c3); }
+
+    /* ── Botones ── */
+    .btn-primary {
+      background: var(--c2);
+      color: #fff;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 700;
+      padding: .75rem 2rem;
+      border-radius: 999px;
+      transition: background .2s, transform .12s, box-shadow .2s;
+      box-shadow: 0 4px 14px rgba(14,119,53,.25);
+      cursor: pointer;
+      outline: none;
+      border: none;
+      font-size: 1rem;
+    }
+    .btn-primary:hover { background: #0a5c28; transform: translateY(-1px); box-shadow: 0 6px 20px rgba(14,119,53,.35); }
+    .btn-primary:active { transform: translateY(0); }
+    .btn-primary:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--c2);
+      font-family: 'Outfit', sans-serif;
+      font-weight: 600;
+      padding: .75rem 1.5rem;
+      border-radius: 999px;
+      border: 2px solid var(--c5);
+      cursor: pointer;
+      transition: border-color .2s, background .2s;
+      font-size: 1rem;
+    }
+    .btn-secondary:hover { border-color: var(--c2); background: var(--c1); }
+
+    /* ── Búsqueda ── */
+    .search-result-item {
+      padding: .7rem 1rem;
+      cursor: pointer;
+      border-radius: .6rem;
+      transition: background .12s;
+      font-family: 'Outfit', sans-serif;
+    }
+    .search-result-item:hover { background: var(--c1); }
+    .search-result-item.selected { background: #e0f7e9; border-left: 3px solid var(--c2); }
+
+    /* ── Textarea ── */
+    textarea {
+      font-family: 'Exo 2', sans-serif;
+      resize: vertical;
+      border: 1.5px solid var(--c5);
+      border-radius: .75rem;
+      transition: border-color .2s, box-shadow .2s;
+      background: #fff;
+    }
+    textarea:focus { border-color: var(--c2); box-shadow: 0 0 0 3px rgba(14,119,53,.12); outline: none; }
+
+    /* ── Chips de UP (filtro área) ── */
+    .up-chip {
+      cursor: pointer;
+      padding: .35rem .85rem;
+      border-radius: 999px;
+      border: 1.5px solid var(--c5);
+      font-family: 'Outfit', sans-serif;
+      font-weight: 600;
+      font-size: .78rem;
+      transition: all .15s;
+      color: #374151;
+      background: #fff;
+      white-space: nowrap;
+    }
+    .up-chip.active { background: var(--c2); border-color: var(--c2); color: #fff; }
+    .up-chip:hover:not(.active) { border-color: var(--c2); color: var(--c2); background: var(--c1); }
+
+    /* ── Chips de relación ── */
+    .rel-chip {
+      cursor: pointer;
+      padding: .55rem 1.1rem;
+      border-radius: 999px;
+      border: 2px solid var(--c5);
+      font-family: 'Outfit', sans-serif;
+      font-weight: 600;
+      font-size: .88rem;
+      transition: all .15s;
+      color: #374151;
+      background: #fff;
+    }
+    .rel-chip.active { background: var(--c2); border-color: var(--c2); color: #fff; box-shadow: 0 3px 12px rgba(14,119,53,.28); }
+    .rel-chip:hover:not(.active) { background: var(--c1); border-color: var(--c2); color: var(--c2); }
+
+    /* ── Pasos (step indicator) ── */
+    .step-dot {
+      width: 2rem; height: 2rem;
+      border-radius: 50%;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 700;
+      font-size: .8rem;
+      display: flex; align-items: center; justify-content: center;
+      transition: all .25s;
+      background: #e2f5ea;
+      color: #6b7280;
+    }
+    .step-dot.active { background: var(--c2); color: #fff; box-shadow: 0 3px 12px rgba(14,119,53,.35); }
+    .step-dot.done { background: var(--c5); color: #fff; }
+    .step-line { flex: 1; height: 2px; background: #e2f5ea; transition: background .25s; }
+    .step-line.done { background: var(--c5); }
+
+    /* ── Animaciones de transición de pasos ── */
+    .step-page {
+      display: none;
+      animation: slideIn .35s ease both;
+    }
+    .step-page.active { display: block; }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Overlay de envío ── */
+    #overlay {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(240,255,248,.92);
+      z-index: 999;
+      align-items: center; justify-content: center;
+      flex-direction: column;
+      gap: 1.2rem;
+      font-family: 'Syne', sans-serif;
+      backdrop-filter: blur(6px);
+    }
+    #overlay.show { display: flex; }
+
+    .spinner {
+      width: 48px; height: 48px;
+      border: 4px solid var(--c5);
+      border-top-color: var(--c2);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Toast ── */
+    #toast {
+      position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%);
+      background: var(--c2); color: #fff;
+      padding: .75rem 1.5rem; border-radius: 999px;
+      font-family: 'Outfit', sans-serif; font-weight: 600;
+      box-shadow: 0 6px 24px rgba(14,119,53,.3);
+      opacity: 0; pointer-events: none;
+      transition: opacity .3s;
+      z-index: 1000;
+      white-space: nowrap;
+    }
+    #toast.show { opacity: 1; }
+    #toast.error { background: var(--c3); }
+
+    /* ── Tarjeta success final ── */
+    #success-card { display: none; }
+    #success-card.show { display: block; animation: slideIn .5s ease both; }
+
+    /* ── Mobile adjustments ── */
+    @media (max-width: 640px) {
+      .likert-dot { width: 1.6rem; height: 1.6rem; }
+      .likert-text { font-size: .65rem; }
+    }
+  </style>
+</head>
+<body class="pb-16">
+
+  <!-- ══════════════════════════ HEADER ══════════════════════════ -->
+<header class="sticky top-0 z-50 bg-white/95 backdrop-blur-sm border-b-2 border-green-50 shadow-md">
+  <div class="max-w-5xl mx-auto px-6 py-4 flex items-center justify-between">
+    
+    <div class="flex-shrink-0">
+      <img src="./img/Logo.png" alt="Logo" class="h-14 md:h-20 w-auto object-contain transition-transform hover:scale-105 duration-300" />
+    </div>
+
+    <div class="text-right border-l-2 border-green-100 pl-6">
+      <p class="font-outfit font-bold text-[10px] md:text-xs text-green-600 tracking-[0.15em] uppercase mb-1">
+        Evaluación 360°
+      </p>
+      <p style="font-family:'Syne', sans-serif; font-size: 1.1rem; font-weight: 800; color: #0E7735; line-height: 1.2;">
+        Resp. de Logística
+      </p>
+    </div>
+  </div>
+
+  <div id="progress-track" class="w-full bg-green-50 h-2">
+    <div id="progress-bar" 
+         class="h-full bg-gradient-to-right from-green-500 to-green-700 shadow-[0_0_10px_rgba(14,119,53,0.3)] transition-all duration-500" 
+         style="width:20%">
+    </div>
+  </div>
+</header>
+
+  <!-- ══════════════════════════ MAIN ══════════════════════════ -->
+  <main class="max-w-3xl mx-auto px-4 pt-6">
+
+    <!-- Step indicators -->
+    <div class="flex items-center gap-1 mb-8" id="steps-indicator">
+      <div class="step-dot active" id="sd-1">1</div>
+      <div class="step-line" id="sl-12"></div>
+      <div class="step-dot" id="sd-2">2</div>
+      <div class="step-line" id="sl-23"></div>
+      <div class="step-dot" id="sd-3">3</div>
+      <div class="step-line" id="sl-34"></div>
+      <div class="step-dot" id="sd-4">4</div>
+      <div class="step-line" id="sl-45"></div>
+      <div class="step-dot" id="sd-5">5</div>
+    </div>
+
+    <!-- ────────── PASO 1: Identificación ────────── -->
+    <div class="step-page active" id="page-1">
+      <div class="section-card p-6 md:p-8">
+        <p class="text-xs font-outfit font-600 text-green-600 uppercase tracking-widest mb-2">Paso 1 de 5</p>
+        <h2 class="text-2xl md:text-3xl mb-1" style="color:#0E7735;">Identificación</h2>
+        <p class="text-gray-500 text-sm mb-6 font-outfit">Completá tus datos y seleccioná a la persona que evaluás.</p>
+
+        <!-- Quien evalúa — solo lista -->
+        <div class="mb-2">
+          <label class="block text-sm font-outfit font-600 text-gray-700 mb-1">Tu nombre y apellido <span class="text-red-500">*</span></label>
+          <div class="relative">
+            <input id="inp-evaluador" type="text" placeholder="Escribí para buscar en la lista…"
+              class="w-full border border-green-200 rounded-xl px-4 py-3 text-sm font-outfit focus:ring-2 focus:ring-green-300 focus:border-green-400 outline-none transition"
+              autocomplete="off" />
+            <div id="drop-evaluador" class="absolute z-10 w-full bg-white border border-green-100 rounded-xl shadow-lg mt-1 max-h-52 overflow-y-auto hidden"></div>
+          </div>
+          <input type="hidden" id="val-evaluador" />
+          <div id="selected-evaluador" class="mt-2 hidden">
+            <span class="inline-flex items-center gap-2 bg-green-50 text-green-700 rounded-full px-3 py-1 text-sm font-outfit font-600 border border-green-200">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M16.707 5.293a1 1 0 00-1.414 0L8 12.586 4.707 9.293a1 1 0 00-1.414 1.414l4 4a1 1 0 001.414 0l8-8a1 1 0 000-1.414z"/></svg>
+              <span id="label-evaluador"></span>
+              <button onclick="clearEvaluador()" class="ml-1 text-green-500 hover:text-red-500 font-bold">×</button>
+            </span>
+          </div>
+        </div>
+
+
+
+        <!-- Info evaluador -->
+        <div id="info-evaluador-display" class="mb-6 hidden">
+          <div class="bg-green-50 rounded-xl p-4 border border-green-100 text-sm font-outfit text-gray-600 flex gap-4 flex-wrap">
+            <span>🏢 <strong>UP:</strong> <span id="display-up-evaluador"></span></span>
+            <span>👔 <strong>Puesto:</strong> <span id="display-puesto-evaluador"></span></span>
+          </div>
+        </div>
+
+        <!-- Persona evaluada — con filtro por área -->
+        <div class="mb-5">
+          <label class="block text-sm font-outfit font-600 text-gray-700 mb-2">Persona que evaluás <span class="text-red-500">*</span></label>
+
+          <!-- Filtro de área -->
+          <div class="mb-3">
+            <p class="text-xs text-gray-500 font-outfit mb-2">Filtrá por área (opcional):</p>
+            <div class="flex flex-wrap gap-2" id="up-filter-chips">
+              <button type="button" class="up-chip active" onclick="setUPFilter(null, this)">Todas</button>
+            </div>
+          </div>
+
+          <!-- Buscador por nombre -->
+          <div class="relative">
+            <input id="inp-evaluado" type="text" placeholder="Buscar por nombre…"
+              class="w-full border border-green-200 rounded-xl px-4 py-3 text-sm font-outfit focus:ring-2 focus:ring-green-300 focus:border-green-400 outline-none transition"
+              autocomplete="off" />
+            <div id="drop-evaluado" class="absolute z-10 w-full bg-white border border-green-100 rounded-xl shadow-lg mt-1 max-h-56 overflow-y-auto hidden"></div>
+          </div>
+
+          <!-- Lista directa por área (se muestra cuando hay filtro activo y no se escribe nada) -->
+          <div id="list-by-up" class="mt-2 hidden max-h-56 overflow-y-auto border border-green-100 rounded-xl bg-white shadow-sm"></div>
+
+          <input type="hidden" id="val-evaluado" />
+          <div id="selected-evaluado" class="mt-2 hidden">
+            <span class="inline-flex items-center gap-2 bg-green-50 text-green-700 rounded-full px-3 py-1 text-sm font-outfit font-600 border border-green-200">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M16.707 5.293a1 1 0 00-1.414 0L8 12.586 4.707 9.293a1 1 0 00-1.414 1.414l4 4a1 1 0 001.414 0l8-8a1 1 0 000-1.414z"/></svg>
+              <span id="label-evaluado"></span>
+              <button onclick="clearEvaluado()" class="ml-1 text-green-500 hover:text-red-500 font-bold">×</button>
+            </span>
+          </div>
+        </div>
+
+
+
+        <div id="info-evaluado-display" class="mb-6 hidden">
+          <div class="bg-green-50 rounded-xl p-4 border border-green-100 text-sm font-outfit text-gray-600 flex gap-4 flex-wrap">
+            <span>🏢 <strong>UP:</strong> <span id="display-up-evaluado"></span></span>
+            <span>👔 <strong>Puesto:</strong> <span id="display-puesto-evaluado"></span></span>
+          </div>
+        </div>
+
+        <!-- Relación -->
+        <div class="mb-6">
+          <label class="block text-sm font-outfit font-600 text-gray-700 mb-3">Tu relación con la persona evaluada <span class="text-red-500">*</span></label>
+          <div class="flex flex-wrap gap-2" id="rel-chips">
+            <button type="button" class="rel-chip" onclick="selectRel('Superior')">Superior</button>
+            <button type="button" class="rel-chip" onclick="selectRel('Par')">Par</button>
+            <button type="button" class="rel-chip" onclick="selectRel('Colaborador directo')">Colaborador directo</button>
+          </div>
+          <input type="hidden" id="val-relacion" />
+        </div>
+
+        <div class="flex justify-end">
+          <button class="btn-primary" onclick="goToStep(2)">
+            Continuar →
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ────────── PASO 2: Gestión Logística + Transporte ────────── -->
+    <div class="step-page" id="page-2">
+      <div class="section-card p-6 md:p-8 mb-4">
+        <p class="text-xs font-outfit font-600 text-green-600 uppercase tracking-widest mb-1">Paso 2 de 5</p>
+        <h2 class="text-xl md:text-2xl mb-1" style="color:#0E7735;">Gestión logística e inventarios</h2>
+        <p class="text-gray-500 text-xs mb-5 font-outfit">Calificá cada afirmación: Nunca / Ocasionalmente / Frecuentemente / Siempre</p>
+
+        <div id="questions-log" class="space-y-5"></div>
+      </div>
+
+      <div class="section-card p-6 md:p-8 mb-4">
+        <h2 class="text-xl md:text-2xl mb-4" style="color:#0E7735;">Transporte y distribución</h2>
+        <div id="questions-trans" class="space-y-5"></div>
+      </div>
+
+      <div class="flex justify-between mt-2">
+        <button class="btn-secondary" onclick="goToStep(1)">← Atrás</button>
+        <button class="btn-primary" onclick="goToStep(3)">Continuar →</button>
+      </div>
+    </div>
+
+    <!-- ────────── PASO 3: Planificación + Equipo ────────── -->
+    <div class="step-page" id="page-3">
+      <div class="section-card p-6 md:p-8 mb-4">
+        <p class="text-xs font-outfit font-600 text-green-600 uppercase tracking-widest mb-1">Paso 3 de 5</p>
+        <h2 class="text-xl md:text-2xl mb-4" style="color:#0E7735;">Planificación y mejora de procesos</h2>
+        <div id="questions-plan" class="space-y-5"></div>
+      </div>
+
+      <div class="section-card p-6 md:p-8 mb-4">
+        <h2 class="text-xl md:text-2xl mb-4" style="color:#0E7735;">Gestión de equipo</h2>
+        <div id="questions-equip" class="space-y-5"></div>
+      </div>
+
+      <div class="flex justify-between mt-2">
+        <button class="btn-secondary" onclick="goToStep(2)">← Atrás</button>
+        <button class="btn-primary" onclick="goToStep(4)">Continuar →</button>
+      </div>
+    </div>
+
+    <!-- ────────── PASO 4: Comunicación + Cumplimiento ────────── -->
+    <div class="step-page" id="page-4">
+      <div class="section-card p-6 md:p-8 mb-4">
+        <p class="text-xs font-outfit font-600 text-green-600 uppercase tracking-widest mb-1">Paso 4 de 5</p>
+        <h2 class="text-xl md:text-2xl mb-4" style="color:#0E7735;">Comunicación y coordinación interna</h2>
+        <div id="questions-com" class="space-y-5"></div>
+      </div>
+
+      <div class="section-card p-6 md:p-8 mb-4">
+        <h2 class="text-xl md:text-2xl mb-4" style="color:#0E7735;">Cumplimiento y control</h2>
+        <div id="questions-cum" class="space-y-5"></div>
+      </div>
+
+      <div class="flex justify-between mt-2">
+        <button class="btn-secondary" onclick="goToStep(3)">← Atrás</button>
+        <button class="btn-primary" onclick="goToStep(5)">Continuar →</button>
+      </div>
+    </div>
+
+    <!-- ────────── PASO 5: Comentarios finales ────────── -->
+    <div class="step-page" id="page-5">
+      <div class="section-card p-6 md:p-8">
+        <p class="text-xs font-outfit font-600 text-green-600 uppercase tracking-widest mb-1">Paso 5 de 5</p>
+        <h2 class="text-2xl md:text-3xl mb-1" style="color:#0E7735;">Comentarios finales</h2>
+        <p class="text-gray-500 text-sm mb-6 font-outfit">Tus comentarios son confidenciales y muy valiosos para el desarrollo del equipo.</p>
+
+        <div class="mb-5">
+          <label class="block text-sm font-outfit font-600 text-gray-700 mb-2">Fortalezas del Responsable de Logística</label>
+          <textarea id="txt-fortalezas" rows="3" class="w-full p-3 text-sm" placeholder="¿En qué aspectos se destaca?"></textarea>
+        </div>
+
+        <div class="mb-5">
+          <label class="block text-sm font-outfit font-600 text-gray-700 mb-2">Aspectos a mejorar</label>
+          <textarea id="txt-mejoras" rows="3" class="w-full p-3 text-sm" placeholder="¿Qué áreas podrían fortalecerse?"></textarea>
+        </div>
+
+        <div class="mb-6">
+          <label class="block text-sm font-outfit font-600 text-gray-700 mb-2">
+            Acciones concretas de mejora sugeridas <span class="text-red-500">*</span>
+          </label>
+          <textarea id="txt-acciones" rows="3" class="w-full p-3 text-sm" placeholder="Sugerí acciones específicas (obligatorio)..."></textarea>
+        </div>
+
+        <!-- Resumen visual antes de enviar -->
+        <div id="resumen-bloque" class="bg-green-50 rounded-2xl p-4 border border-green-100 mb-6 text-sm font-outfit text-gray-600 hidden">
+          <p class="font-700 text-green-700 mb-2" style="font-family:'Syne',sans-serif; font-size:1rem;">Resumen de tu evaluación</p>
+          <div id="resumen-datos" class="grid grid-cols-1 gap-1"></div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row justify-between gap-3 items-center">
+          <button class="btn-secondary w-full sm:w-auto" onclick="goToStep(4)">← Atrás</button>
+          <button class="btn-primary w-full sm:w-auto" id="btn-enviar" onclick="enviarFormulario()">
+            ✓ Enviar evaluación
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ────────── SUCCESS ────────── -->
+    <div id="success-card" class="section-card p-8 text-center">
+      <div class="text-6xl mb-4">🎉</div>
+      <h2 class="text-3xl mb-2" style="color:#0E7735;">¡Evaluación enviada!</h2>
+      <p class="text-gray-500 font-outfit mb-6 max-w-md mx-auto">Tu aporte fue guardado correctamente. Gracias por contribuir al desarrollo del equipo de logística.</p>
+      <button class="btn-primary" onclick="resetForm()">Completar otra evaluación</button>
+    </div>
+
+  </main><!-- /main -->
+
+  <!-- ══════════════════════════ OVERLAY ══════════════════════════ -->
+  <div id="overlay">
+    <div class="spinner"></div>
+    <p style="font-family:'Outfit',sans-serif; color:#0E7735; font-weight:700;">Enviando evaluación…</p>
+  </div>
+
+  <!-- ══════════════════════════ TOAST ══════════════════════════ -->
+  <div id="toast"></div>
+
+  <!-- ══════════════════════════ APP.JS ══════════════════════════ -->
+  <script>
+  /* ─────────────────────────────────────────────────────────
+     CONFIGURACIÓN
+  ───────────────────────────────────────────────────────── */
+  const GAS_URL  = 'https://script.google.com/macros/s/AKfycbxYostJ-b7CUyCDl7CntwKzjdShdBkWBVwTrgAFCRQWYM9MgPFpsKxsOjw9z1ArpYUDBw/exec';
+  const NOMBRE_HOJA = 'Respuestas';
+
+  /* ─────────────────────────────────────────────────────────
+     DEFINICIÓN DE PREGUNTAS
+  ───────────────────────────────────────────────────────── */
+  const ESCALAS = ['Nunca','Ocasionalmente','Frecuentemente','Siempre'];
+
+  const SECCIONES = {
+    log:  [
+      { id: 'log_a', label: 'A) Planifica y controla correctamente el stock' },
+      { id: 'log_b', label: 'B) Evita quiebres o sobrestock' },
+      { id: 'log_c', label: 'C) Organiza adecuadamente el almacenaje' },
+    ],
+    trans: [
+      { id: 'trans_a', label: 'A) Coordina entregas en tiempo y forma' },
+      { id: 'trans_b', label: 'B) Supervisa correctamente transportistas' },
+      { id: 'trans_c', label: 'C) Gestiona eficientemente devoluciones y reclamos' },
+    ],
+    plan: [
+      { id: 'plan_a', label: 'A) Define objetivos logísticos claros' },
+      { id: 'plan_b', label: 'B) Implementa mejoras para reducir costos' },
+      { id: 'plan_c', label: 'C) Anticipa riesgos y contingencias' },
+    ],
+    equip: [
+      { id: 'equip_a', label: 'A) Organiza y supervisa al equipo de logística' },
+      { id: 'equip_b', label: 'B) Capacita y desarrolla a su personal' },
+      { id: 'equip_c', label: 'C) Toma decisiones claras bajo presión' },
+    ],
+    com: [
+      { id: 'com_a', label: 'A) Se comunica eficazmente con Producción y Compras' },
+      { id: 'com_b', label: 'B) Informa desvíos o problemas a tiempo' },
+      { id: 'com_c', label: 'C) Mantiene relaciones efectivas con proveedores' },
+    ],
+    cum: [
+      { id: 'cum_a', label: 'A) Cumple normas de calidad y seguridad' },
+      { id: 'cum_b', label: 'B) Mantiene registros y reportes actualizados' },
+    ]
+  };
+
+  /* ─────────────────────────────────────────────────────────
+     ESTADO
+  ───────────────────────────────────────────────────────── */
+  let currentStep = 1;
+  const TOTAL_STEPS = 5;
+
+  /* ─────────────────────────────────────────────────────────
+     RENDER DE PREGUNTAS LIKERT
+  ───────────────────────────────────────────────────────── */
+  function renderLikertGroup(containerId, questions) {
+    const cont = document.getElementById(containerId);
+    if (!cont) return;
+    cont.innerHTML = '';
+    questions.forEach(q => {
+      const div = document.createElement('div');
+      div.className = 'py-1';
+      div.innerHTML = `
+        <p class="text-sm font-outfit font-600 text-gray-700 mb-2">${q.label}</p>
+        <div class="flex gap-1 justify-between" role="radiogroup" aria-label="${q.label}">
+          ${ESCALAS.map((esc, i) => `
+            <label class="likert-label ${i===0?'nunca':''}" title="${esc}">
+              <input class="likert-radio" type="radio" name="${q.id}" value="${esc}" />
+              <span class="likert-dot"></span>
+              <span class="likert-text">${esc}</span>
+            </label>
+          `).join('')}
+        </div>`;
+      cont.appendChild(div);
+    });
+  }
+
+  /* ─────────────────────────────────────────────────────────
+     BÚSQUEDA DE PERSONAL (autocomplete)
+  ───────────────────────────────────────────────────────── */
+  let selEvaluador = null;
+  let selEvaluado  = null;
+  let activeUP     = null; // filtro de área activo para el evaluado
+
+  /* ── Renderiza un item de persona en un contenedor ── */
+  function personaItem(p, onSelect) {
+    const item = document.createElement('div');
+    item.className = 'search-result-item';
+    item.innerHTML = `
+      <span class="font-outfit font-600 text-sm text-gray-800">${p.nombre}</span>
+      <span class="text-xs text-gray-400 ml-2">${p.up}${p.puesto ? ' · ' + p.puesto : ''}</span>`;
+    item.addEventListener('click', () => onSelect(p));
+    return item;
+  }
+
+  /* ── Autocomplete evaluador — fallback inline en el mismo dropdown ── */
+  function buildEvaluadorDropdown() {
+    const inp  = document.getElementById('inp-evaluador');
+    const drop = document.getElementById('drop-evaluador');
+
+    inp.addEventListener('input', () => {
+      // Si el usuario modifica después de haber seleccionado, invalidar
+      if (selEvaluador && inp.value !== selEvaluador.nombre) {
+        selEvaluador = null;
+        document.getElementById('val-evaluador').value = '';
+        document.getElementById('selected-evaluador').classList.add('hidden');
+        document.getElementById('info-evaluador-display').classList.add('hidden');
+      }
+      const q = inp.value.trim();
+      if (!q || q.length < 2) { drop.classList.add('hidden'); return; }
+      const ql = q.toLowerCase();
+      const results = PERSONAL.filter(p =>
+        p.nombre.toLowerCase().includes(ql) ||
+        p.up.toLowerCase().includes(ql) ||
+        p.puesto.toLowerCase().includes(ql)
+      ).slice(0, 14);
+
+      drop.innerHTML = '';
+      results.forEach(p => drop.appendChild(personaItem(p, persona => {
+        selectPersona('evaluador', persona);
+        inp.value = persona.nombre;
+        drop.classList.add('hidden');
+      })));
+
+      // Siempre al final: opción de usar lo escrito como está
+      const divider = document.createElement('div');
+      divider.className = 'border-t border-green-50 mt-1 pt-1';
+      const manual = document.createElement('div');
+      manual.className = 'search-result-item flex items-center gap-2';
+      manual.innerHTML = `<span class="text-green-600">✏</span><span class="text-sm font-outfit text-gray-600">Usar "<strong>${q}</strong>" como nombre</span>`;
+      manual.addEventListener('click', () => {
+        selectPersona('evaluador', { nombre: q, up: '', puesto: '' });
+        inp.value = q;
+        drop.classList.add('hidden');
+      });
+      divider.appendChild(manual);
+      drop.appendChild(divider);
+      drop.classList.remove('hidden');
+    });
+
+    inp.addEventListener('blur', () => {
+      setTimeout(() => drop.classList.add('hidden'), 180);
+    });
+  }
+
+  /* ── Autocomplete evaluado (con filtro de área + fallback inline) ── */
+  function buildEvaluadoDropdown() {
+    const inp  = document.getElementById('inp-evaluado');
+    const drop = document.getElementById('drop-evaluado');
+
+    inp.addEventListener('input', () => {
+      if (selEvaluado && inp.value !== selEvaluado.nombre) {
+        selEvaluado = null;
+        document.getElementById('val-evaluado').value = '';
+        document.getElementById('selected-evaluado').classList.add('hidden');
+        document.getElementById('info-evaluado-display').classList.add('hidden');
+      }
+      document.getElementById('list-by-up').classList.add('hidden');
+      const q = inp.value.trim();
+      if (!q || q.length < 1) { drop.classList.add('hidden'); return; }
+      const ql = q.toLowerCase();
+      const pool = activeUP ? PERSONAL.filter(p => p.up === activeUP) : PERSONAL;
+      const results = pool.filter(p =>
+        p.nombre.toLowerCase().includes(ql) ||
+        p.puesto.toLowerCase().includes(ql)
+      ).slice(0, 14);
+
+      drop.innerHTML = '';
+      results.forEach(p => drop.appendChild(personaItem(p, persona => {
+        selectPersona('evaluado', persona);
+        inp.value = persona.nombre;
+        drop.classList.add('hidden');
+      })));
+
+      // Opción manual inline
+      const divider = document.createElement('div');
+      divider.className = 'border-t border-green-50 mt-1 pt-1';
+      const manual = document.createElement('div');
+      manual.className = 'search-result-item flex items-center gap-2';
+      manual.innerHTML = `<span class="text-green-600">✏</span><span class="text-sm font-outfit text-gray-600">Usar "<strong>${q}</strong>" como nombre</span>`;
+      manual.addEventListener('click', () => {
+        selectPersona('evaluado', { nombre: q, up: '', puesto: '' });
+        inp.value = q;
+        drop.classList.add('hidden');
+      });
+      divider.appendChild(manual);
+      drop.appendChild(divider);
+      drop.classList.remove('hidden');
+    });
+
+    inp.addEventListener('blur', () => {
+      setTimeout(() => { drop.classList.add('hidden'); }, 180);
+    });
+  }
+
+  /* ── Filtro por área para el evaluado ── */
+  function setUPFilter(up, btn) {
+    activeUP = up;
+    document.querySelectorAll('.up-chip').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+
+    const inp = document.getElementById('inp-evaluado');
+    const listByUP = document.getElementById('list-by-up');
+    inp.value = '';
+    document.getElementById('drop-evaluado').classList.add('hidden');
+
+    if (up) {
+      // Mostrar lista directa del área
+      const pool = PERSONAL.filter(p => p.up === up);
+      listByUP.innerHTML = '';
+      pool.forEach(p => listByUP.appendChild(personaItem(p, persona => {
+        selectPersona('evaluado', persona);
+        inp.value = persona.nombre;
+        listByUP.classList.add('hidden');
+      })));
+      listByUP.classList.remove('hidden');
+    } else {
+      listByUP.classList.add('hidden');
+    }
+  }
+
+  /* ── Inicializar chips de área ── */
+  function initUPChips() {
+    const ups = [...new Set(PERSONAL.map(p => p.up))].sort();
+    const cont = document.getElementById('up-filter-chips');
+    ups.forEach(up => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'up-chip';
+      btn.textContent = up;
+      btn.onclick = () => setUPFilter(up, btn);
+      cont.appendChild(btn);
+    });
+  }
+
+  function clearEvaluador() {
+    selEvaluador = null;
+    document.getElementById('inp-evaluador').value = '';
+    document.getElementById('val-evaluador').value = '';
+    document.getElementById('selected-evaluador').classList.add('hidden');
+    document.getElementById('info-evaluador-display').classList.add('hidden');
+  }
+
+  function clearEvaluado() {
+    selEvaluado = null;
+    document.getElementById('inp-evaluado').value = '';
+    document.getElementById('val-evaluado').value = '';
+    document.getElementById('selected-evaluado').classList.add('hidden');
+    document.getElementById('info-evaluado-display').classList.add('hidden');
+    document.getElementById('list-by-up').classList.add('hidden');
+  }
+
+  function selectPersona(which, p) {
+    if (which === 'evaluador') {
+      selEvaluador = p;
+      document.getElementById('val-evaluador').value = p.nombre;
+      document.getElementById('label-evaluador').textContent = p.nombre;
+      document.getElementById('selected-evaluador').classList.remove('hidden');
+      document.getElementById('display-up-evaluador').textContent = p.up || '—';
+      document.getElementById('display-puesto-evaluador').textContent = p.puesto || '—';
+      document.getElementById('info-evaluador-display').classList.remove(p.up ? 'hidden' : '');
+      if (!p.up) document.getElementById('info-evaluador-display').classList.add('hidden');
+      else document.getElementById('info-evaluador-display').classList.remove('hidden');
+    } else {
+      selEvaluado = p;
+      document.getElementById('val-evaluado').value = p.nombre;
+      document.getElementById('label-evaluado').textContent = p.nombre;
+      document.getElementById('selected-evaluado').classList.remove('hidden');
+      document.getElementById('display-up-evaluado').textContent = p.up || '—';
+      document.getElementById('display-puesto-evaluado').textContent = p.puesto || '—';
+      if (!p.up) document.getElementById('info-evaluado-display').classList.add('hidden');
+      else document.getElementById('info-evaluado-display').classList.remove('hidden');
+      document.getElementById('list-by-up').classList.add('hidden');
+    }
+  }
+
+  /* ─────────────────────────────────────────────────────────
+     RELACIÓN
+  ───────────────────────────────────────────────────────── */
+  function selectRel(valor) {
+    document.querySelectorAll('.rel-chip').forEach(c => c.classList.remove('active'));
+    event.currentTarget.classList.add('active');
+    document.getElementById('val-relacion').value = valor;
+  }
+
+  /* ─────────────────────────────────────────────────────────
+     NAVEGACIÓN DE PASOS
+  ───────────────────────────────────────────────────────── */
+  function validateStep(step) {
+    if (step === 1) {
+      const ev   = document.getElementById('val-evaluador').value.trim();
+      const evd  = document.getElementById('val-evaluado').value.trim();
+      const rel  = document.getElementById('val-relacion').value;
+      if (!ev)  { showToast('Ingresá tu nombre', true); return false; }
+      if (!evd) { showToast('Seleccioná la persona que evaluás', true); return false; }
+      if (!rel) { showToast('Elegí tu relación con el evaluado', true); return false; }
+    }
+    if (step === 2) {
+      const missing = [...SECCIONES.log, ...SECCIONES.trans]
+        .find(q => !document.querySelector(`input[name="${q.id}"]:checked`));
+      if (missing) { showToast('Completá todas las respuestas de este paso', true); return false; }
+    }
+    if (step === 3) {
+      const missing = [...SECCIONES.plan, ...SECCIONES.equip]
+        .find(q => !document.querySelector(`input[name="${q.id}"]:checked`));
+      if (missing) { showToast('Completá todas las respuestas de este paso', true); return false; }
+    }
+    if (step === 4) {
+      const missing = [...SECCIONES.com, ...SECCIONES.cum]
+        .find(q => !document.querySelector(`input[name="${q.id}"]:checked`));
+      if (missing) { showToast('Completá todas las respuestas de este paso', true); return false; }
+    }
+    if (step === 5) {
+      const acc = document.getElementById('txt-acciones').value.trim();
+      if (!acc) { showToast('Las acciones de mejora son obligatorias', true); return false; }
+    }
+    return true;
+  }
+
+  function goToStep(n) {
+    if (n > currentStep && !validateStep(currentStep)) return;
+
+    // Si avanzamos al paso 5, mostrar resumen
+    if (n === 5) buildResumen();
+
+    // Ocultar actual, mostrar nuevo
+    document.getElementById(`page-${currentStep}`).classList.remove('active');
+    document.getElementById(`page-${n}`).classList.add('active');
+
+    // Actualizar dots
+    const prevStep = currentStep;
+    currentStep = n;
+    updateStepIndicator(prevStep);
+
+    // Scroll top
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    updateProgressBar();
+  }
+
+  function updateStepIndicator(prev) {
+    for (let i = 1; i <= TOTAL_STEPS; i++) {
+      const dot  = document.getElementById(`sd-${i}`);
+      if (!dot) continue;
+      dot.classList.remove('active','done');
+      if (i < currentStep) dot.classList.add('done');
+      else if (i === currentStep) dot.classList.add('active');
+
+      if (i < TOTAL_STEPS) {
+        const line = document.getElementById(`sl-${i}${i+1}`);
+        if (line) { line.classList.toggle('done', i < currentStep); }
+      }
+    }
+  }
+
+  function updateProgressBar() {
+    const pct = (currentStep / TOTAL_STEPS) * 100;
+    document.getElementById('progress-bar').style.width = pct + '%';
+  }
+
+  /* ─────────────────────────────────────────────────────────
+     RESUMEN PASO 5
+  ───────────────────────────────────────────────────────── */
+  function buildResumen() {
+    const cont = document.getElementById('resumen-datos');
+    const bloque = document.getElementById('resumen-bloque');
+    cont.innerHTML = '';
+    const allQ = [...SECCIONES.log,...SECCIONES.trans,...SECCIONES.plan,...SECCIONES.equip,...SECCIONES.com,...SECCIONES.cum];
+    allQ.forEach(q => {
+      const checked = document.querySelector(`input[name="${q.id}"]:checked`);
+      if (checked) {
+        const row = document.createElement('div');
+        row.className = 'flex justify-between py-1 border-b border-green-100 last:border-0';
+        const colorMap = { Nunca:'text-red-500', Ocasionalmente:'text-yellow-500', Frecuentemente:'text-blue-500', Siempre:'text-green-600' };
+        row.innerHTML = `
+          <span class="text-gray-600 truncate pr-2">${q.label}</span>
+          <span class="font-700 ${colorMap[checked.value]||''} whitespace-nowrap">${checked.value}</span>`;
+        cont.appendChild(row);
+      }
+    });
+    bloque.classList.remove('hidden');
+  }
+
+  /* ─────────────────────────────────────────────────────────
+     ENVÍO JSON
+  ───────────────────────────────────────────────────────── */
+  async function enviarFormulario() {
+    if (!validateStep(5)) return;
+
+    document.getElementById('btn-enviar').disabled = true;
+    document.getElementById('overlay').classList.add('show');
+
+    // Armar la fila para Sheets
+    const allQ = [
+      ...SECCIONES.log, ...SECCIONES.trans,
+      ...SECCIONES.plan, ...SECCIONES.equip,
+      ...SECCIONES.com,  ...SECCIONES.cum
+    ];
+
+    const fila = [
+      new Date().toLocaleString('es-AR', { timeZone: 'America/Argentina/Buenos_Aires' }),
+      document.getElementById('val-evaluador').value.trim(),
+      selEvaluador ? selEvaluador.up   : '',
+      selEvaluador ? selEvaluador.puesto : '',
+      document.getElementById('val-evaluado').value.trim(),
+      selEvaluado  ? selEvaluado.up    : '',
+      selEvaluado  ? selEvaluado.puesto : '',
+      document.getElementById('val-relacion').value,
+      ...allQ.map(q => {
+        const c = document.querySelector(`input[name="${q.id}"]:checked`);
+        return c ? c.value : '';
+      }),
+      document.getElementById('txt-fortalezas').value.trim(),
+      document.getElementById('txt-mejoras').value.trim(),
+      document.getElementById('txt-acciones').value.trim(),
+    ];
+
+    const payload = {
+      nombreHoja: NOMBRE_HOJA,
+      fila: fila
+    };
+
+    try {
+      const resp = await fetch(GAS_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      const text = await resp.text();
+      document.getElementById('overlay').classList.remove('show');
+      if (text.startsWith('Error')) throw new Error(text);
+
+      // Éxito
+      document.getElementById(`page-${currentStep}`).classList.remove('active');
+      document.getElementById('steps-indicator').style.display = 'none';
+      document.getElementById('success-card').classList.add('show');
+      showToast('¡Evaluación enviada con éxito! ✓');
+    } catch (err) {
+      document.getElementById('overlay').classList.remove('show');
+      document.getElementById('btn-enviar').disabled = false;
+      showToast('Error al enviar. Intentá de nuevo.', true);
+      console.error(err);
+    }
+  }
+
+  /* ─────────────────────────────────────────────────────────
+     TOAST
+  ───────────────────────────────────────────────────────── */
+  function showToast(msg, isError = false) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.toggle('error', isError);
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3200);
+  }
+
+  /* ─────────────────────────────────────────────────────────
+     RESET
+  ───────────────────────────────────────────────────────── */
+  function resetForm() {
+    location.reload();
+  }
+
+  /* ─────────────────────────────────────────────────────────
+     INIT
+  ───────────────────────────────────────────────────────── */
+  document.addEventListener('DOMContentLoaded', () => {
+    // Render preguntas
+    renderLikertGroup('questions-log',   SECCIONES.log);
+    renderLikertGroup('questions-trans', SECCIONES.trans);
+    renderLikertGroup('questions-plan',  SECCIONES.plan);
+    renderLikertGroup('questions-equip', SECCIONES.equip);
+    renderLikertGroup('questions-com',   SECCIONES.com);
+    renderLikertGroup('questions-cum',   SECCIONES.cum);
+
+    // Autocomplete y filtros
+    initUPChips();
+    buildEvaluadorDropdown();
+    buildEvaluadoDropdown();
+  });
+  </script>
+</body>
+</html>
